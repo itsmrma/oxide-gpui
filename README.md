@@ -5,23 +5,22 @@
 <h1 align="center">Oxide</h1>
 
 <p align="center">
-  <strong>A terminal app that knows your GitHub Projects.</strong><br />
+  <strong>A native GPU-accelerated terminal app that knows your GitHub Projects.</strong><br />
   Open a Project, open as many clean terminals as you like in its folder, and run whatever you want in them.
 </p>
 
 <p align="center">
-  <a href="https://github.com/getoxide/oxide/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/getoxide/oxide/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg" /></a>
   <img alt="Platforms: macOS (Apple Silicon), Windows and Linux (x64 and arm64)" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey.svg" />
-  <img alt="Built with Rust and Tauri 2" src="https://img.shields.io/badge/built%20with-Rust%20%2B%20Tauri%202-orange.svg" />
+  <img alt="Built with Rust and GPUI (gpui-kit)" src="https://img.shields.io/badge/built%20with-Rust%20%2B%20GPUI-orange.svg" />
   <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release-yellow.svg" />
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> ·
   <a href="#features">Features</a> ·
+  <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
-  <a href="#build-from-source">Build from source</a> ·
+  <a href="#build-and-run-locally">Build &amp; run locally</a> ·
   <a href="#faq">FAQ</a> ·
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
@@ -33,14 +32,14 @@
 
 <!-- site:definition -->
 
-Oxide is a free, open-source desktop terminal app that knows your GitHub Projects: open a Project, open as many clean terminals as you like in its folder, and run whatever you want in them, with the Project's GitHub Issues, pull requests and files at hand.
+Oxide is a free, open-source native desktop terminal app built in Rust with **GPUI** (`gpui-kit`) that knows your GitHub Projects: open a Project, open as many clean terminals as you like in its folder, and run whatever you want in them, with the Project's GitHub Issues, pull requests and files at hand.
 
 <!-- /site:definition -->
 
 Oxide does not know about agents. A terminal is a plain shell that Oxide does not interpret, so if you want an agent you type `claude`, `codex` or anything else in it, like any other command. No Oxide launch flags, prompts, statuses or permissions are involved ([ADR-0018](docs/adr/0018-projects-and-plain-terminals.md)).
 
 > [!NOTE]
-> **Oxide is pre-release software.** Official builds target **macOS on Apple Silicon**, **Windows** (x64 and arm64) and **Linux** (x64 and arm64). Expect rough edges and breaking changes between versions.
+> **Oxide is pre-release software.** Built natively in Rust with GPU-accelerated rendering (Metal on macOS, Vulkan on Linux via Wayland/X11, DirectX 11 on Windows). No WebView, Electron, or Node.js runtime is required.
 
 ## Features
 
@@ -50,100 +49,19 @@ Oxide does not know about agents. A terminal is a plain shell that Oxide does no
 
 - **Open Projects.** The sidebar lists the Projects you opened and, under each, its terminals. A **New terminal** control on a Project opens a fresh shell already in its folder. Close a Project and its terminals end with it.
 - **Many terminals.** Run a server, an agent and a test watcher side by side. The selected terminal fills the centre; switching keeps each one's scrollback, working directory and running process.
-- **Command blocks.** The Warp-like grouping of command, output and exit status.
+- **Native GPU command blocks.** Powered by `alacritty_terminal` and `portable-pty` with OSC 633 command blocks (command, output, exit status, duration), fullscreen alternate-screen TUI support, inline ghost autosuggestions, Tab shell completion, and VSync-paced rendering (0 FPS when idle).
 
-### GitHub at hand
+### GitHub & Code at hand
 
-- **Issues.** List, read and create GitHub Issues for the Project, through the [GitHub CLI](https://cli.github.com).
-- **Pull requests.** List, read, create, review and merge pull requests, or turn on auto-merge while checks run.
-- **Files.** Browse the Project's folder from the Files button on its sidebar row and open a file in the Code workspace, the built-in editor that opens in a half beside the terminals: Monaco with language servers for Rust, TypeScript/JavaScript, Python and C/C++, installed on first use, only when you press Install.
+- **Issues.** List, read, search, filter, react to, comment on, close/reopen, and create GitHub Issues (including `.github/ISSUE_TEMPLATE` YAML forms and Markdown templates) through the [GitHub CLI](https://cli.github.com).
+- **Pull requests.** List, read, create, review, check CI status, and merge pull requests, or turn on auto-merge while checks run, with native diff and Markdown rendering.
+- **Files & Code workspace.** Browse the Project's folder from the Files button on its sidebar row (and drag files into any terminal), or open files in the built-in Code workspace beside the terminals: `gpui-kit` `Editor` with tree-sitter syntax highlighting, Quick Open, Problems drawer, and language servers for Rust, TypeScript/JavaScript, Python and C/C++, installed on first use only when you press Install.
 
 <!-- /site:features -->
 
-## Install
-
-Download the installer for your platform from [GitHub Releases](https://github.com/getoxide/oxide/releases):
-
-<!-- site:install -->
-
-| Platform | File | Notes |
-| --- | --- | --- |
-| macOS (Apple Silicon) | [`Oxide.dmg`](https://github.com/getoxide/oxide/releases/latest/download/Oxide.dmg) | Drag Oxide onto Applications. |
-| Windows 10/11 (x64) | [`Oxide-x64.exe`](https://github.com/getoxide/oxide/releases/latest/download/Oxide-x64.exe) | NSIS installer. |
-| Windows 11 (arm64) | [`Oxide-arm64.exe`](https://github.com/getoxide/oxide/releases/latest/download/Oxide-arm64.exe) | NSIS installer. |
-| Linux (x64) | [`Oxide-x64.AppImage`](https://github.com/getoxide/oxide/releases/latest/download/Oxide-x64.AppImage), [`.deb`](https://github.com/getoxide/oxide/releases/latest/download/Oxide-x64.deb) or [`.rpm`](https://github.com/getoxide/oxide/releases/latest/download/Oxide-x64.rpm) | |
-| Linux (arm64) | [`Oxide-arm64.AppImage`](https://github.com/getoxide/oxide/releases/latest/download/Oxide-arm64.AppImage), [`.deb`](https://github.com/getoxide/oxide/releases/latest/download/Oxide-arm64.deb) or [`.rpm`](https://github.com/getoxide/oxide/releases/latest/download/Oxide-arm64.rpm) | |
-
-<!-- /site:install -->
-
-The file names carry no version: each link always downloads the latest stable release. Older releases are on [GitHub Releases](https://github.com/getoxide/oxide/releases).
-
 ### Requirements
 
-`git` is required. The [GitHub CLI](https://cli.github.com) (`gh`, logged in) is optional and enables the pull request and Issues features. Anything else you run in a terminal, an agent CLI included, is installed and logged in the way it is outside Oxide.
-
-### Updates
-
-Oxide checks for a newer release at launch and every few hours. When one exists, an **Update** button appears in the top-right of the window, left of the Tools panel button. Its popover shows the new version and its release notes. **Install update** downloads the package with visible progress, verifies its signature against Oxide's release key (a mismatch is refused and nothing is installed) and installs it. Oxide then asks to restart: running Terminal programs will end, and unsaved files are asked about as on a normal quit. With Session restore on, Projects, Terminals and open files come back. **Later** keeps the session running. A failed download, signature or install leaves the installed Oxide untouched, shows what went wrong and offers the install again.
-
-How the update is applied depends on the platform:
-
-- **macOS:** Oxide replaces `Oxide.app` in place and asks for an administrator password when its folder is not writable. Later: the new version starts at the next launch.
-- **Windows:** the verified installer runs in passive mode (no wizard pages) when you choose **Restart now**, or when you quit Oxide after choosing **Later**. The installer ends Oxide and starts the new version.
-- **Linux AppImage:** the AppImage file you launched is replaced. Later: the new version starts at the next launch.
-- **Linux `.deb` and `.rpm`:** Oxide does not update these itself; use your package manager.
-
-A version several releases behind goes straight to the latest release.
-
-Linux `.deb` and `.rpm` installs update through the signed APT and DNF repositories, which serve x64 and arm64. Add the one for your distribution once:
-
-#### Linux: add the APT repository (Debian, Ubuntu)
-
-```sh
-sudo install -d -m 0755 /usr/share/keyrings
-curl -fsSL https://updates.getoxide.dev/apt/oxide-repository.gpg | sudo tee /usr/share/keyrings/oxide.gpg > /dev/null
-echo "deb [signed-by=/usr/share/keyrings/oxide.gpg] https://updates.getoxide.dev/apt/ ./" | sudo tee /etc/apt/sources.list.d/oxide.list
-sudo apt update && sudo apt install oxide
-```
-
-#### Linux: add the DNF repository (Fedora, RHEL, openSUSE)
-
-```sh
-sudo curl -fsSL -o /etc/yum.repos.d/oxide.repo https://updates.getoxide.dev/rpm/oxide.repo
-sudo dnf install oxide
-```
-
-`dnf` asks once to import the Oxide repository key from the `.repo` file's `gpgkey`; it checks both the packages and the repository metadata against it. The `.repo` file sets `skip_if_unavailable=1`, so an unreachable Oxide repository never breaks the rest of `dnf`.
-
-Installing the downloaded `.deb` or `.rpm` of a stable release does this step for you (the `.deb` also adds the key; a pre-release package adds nothing), and doing it first and installing afterwards leaves one source. Purging the `.deb` (`sudo apt purge oxide`) or erasing the `.rpm` removes the repository again; `sudo apt remove oxide` keeps it. The `.rpm` cannot import the key itself (rpm locks its keyring during a package script), so `dnf` imports it on first use and the key stays in the rpm keyring after the erase. To remove it by hand, find it with `rpm -qa gpg-pubkey --qf '%{NAME}-%{VERSION}-%{RELEASE}  %{SUMMARY}\n' | grep -i oxide` and run `sudo rpm -e <that name>`.
-
-After that, `sudo apt update && sudo apt upgrade` or `sudo dnf upgrade` brings each new release. Both repositories only ever serve stable releases: a pre-release (`-rc`) never reaches them.
-
-### Verifying a download
-
-Every release lists the SHA-256 checksums in its release notes and attaches a [build-provenance attestation](https://docs.github.com/en/actions/security-guides/using-artifact-attestations-to-establish-provenance-for-builds) for each installer, which ties it to the exact workflow run and commit that built it:
-
-```sh
-shasum -a 256 Oxide.dmg   # macOS; compare with the release notes
-gh attestation verify Oxide.dmg --repo getoxide/oxide
-```
-
-On Windows, compare `(Get-FileHash .\Oxide-x64.exe).Hash` with the release notes (`Oxide-arm64.exe` on Windows on Arm). On Linux, use `sha256sum Oxide-x64.AppImage`.
-
-### Opening an unsigned build
-
-Each release says whether it is code-signed on your platform.
-
-**macOS.** Oxide does not join the Apple Developer Program, so its releases are **ad-hoc signed and not notarized**, and Gatekeeper blocks them on first launch. To open one:
-
-1. Drag `Oxide.app` from the `.dmg` into `/Applications` and try to open it once.
-2. Open **System Settings → Privacy & Security**, scroll to the message about Oxide, and click **Open Anyway**.
-
-Alternatively, remove the quarantine flag from the terminal: `xattr -dr com.apple.quarantine /Applications/Oxide.app`.
-
-**Windows.** The installer is **not Authenticode-signed**, so SmartScreen may warn on first run. Choose **More info → Run anyway** after verifying the download as above.
-
-**Linux.** The `.rpm` is signed with the Oxide repository key and the `.deb` is covered by the signed APT `InRelease`; the AppImage is not signed, so verify every download with the checksums and attestations above. Make an AppImage executable (`chmod +x Oxide-x64.AppImage`) and run it, or install the package with `sudo apt install ./Oxide-x64.deb` or `sudo dnf install ./Oxide-x64.rpm`. Oxide needs WebKitGTK 4.1 (`libwebkit2gtk-4.1`), which any distribution from the last few years ships; the packages are built on Ubuntu 22.04.
+`git` is required. The [GitHub CLI](https://cli.github.com) (`gh`, logged in) is optional and enables the Pull requests and Issues surfaces. Anything else you run in a terminal, an agent CLI included, is installed and logged in the way it is outside Oxide.
 
 ## Quick start
 
@@ -158,113 +76,71 @@ Alternatively, remove the quarantine flag from the terminal: `xattr -dr com.appl
 
 ## How it works
 
+Oxide is a pure-Rust, in-process 8-crate workspace with zero WebView/IPC overhead:
+
 ```mermaid
 flowchart LR
-  UI["React webview<br/>(web/)"] -- "typed Tauri commands" --> App["oxide-app<br/>thin Tauri shell"]
-  App --> Core["oxide-core<br/>Projects, terminals,<br/>Git, GitHub, LSP"]
-  App --> Platform["oxide-platform<br/>OS-specific code, process,<br/>lock and diagnostics primitives"]
-  Core --> Platform
-  Core --> Tools["git · gh · language servers"]
+  App["oxide-app<br/>GPUI shell, layout & actions"] --> Theme["oxide-theme<br/>Oxide Titanium tokens, shortcuts & UI"]
+  App --> Terminal["oxide-terminal<br/>alacritty_terminal + OSC 633"]
+  App --> Editor["oxide-editor<br/>Code workspace, Files & LSP"]
+  App --> GitHub["oxide-github<br/>Issues, PRs & Markdown"]
+  App --> Settings["oxide-settings<br/>Settings, Palette & Updater"]
+  Terminal & Editor & GitHub & Settings --> Theme
+  Theme --> Core["oxide-core<br/>Projects, SQLite, PTY, Git, gh, LSP"]
+  Core --> Platform["oxide-platform<br/>OS primitives & process registry"]
 ```
 
 - `crates/oxide-platform`: the only crate with OS-specific code, plus the process, lock and diagnostics primitives ([ADR-0019](docs/adr/0019-platform-layer.md)).
-- `crates/oxide-core`: Projects, SQLite storage, terminals and their shells, files, Git, GitHub and language servers. It knows nothing about Tauri.
-- `crates/oxide-app`: the thin Tauri shell that exposes Core to the webview.
-- `web/`: the React frontend, grouped by area under `web/src` (`projects`, `terminal`, `editor`, `issues`, `pull-requests`, `settings`, `updates`, `shared`, `styles`).
-- `assets/`: the app icon masters and the palette ([assets/README.md](assets/README.md)).
+- `crates/oxide-core`: Projects, SQLite storage (`oxide.db`), PTY sessions, files, Git, GitHub CLI (`gh`), language servers, and update tracking.
+- `crates/oxide-theme`: Oxide Titanium Dark & Light design tokens, `gpui-kit` theme mapping, reusable UI primitives, SQLite-backed `AppStore`, and keyboard shortcuts with strict Terminal priority.
+- `crates/oxide-terminal`: native GPU terminal grid (`alacritty_terminal`), OSC 633 command blocks, frame-coalesced PTY streaming, and multi-line composer.
+- `crates/oxide-editor`: `gpui-kit` `Editor` code workspace, `FilesPanel` tree, Quick Open, Problems drawer, and LSP JSON-RPC bridge.
+- `crates/oxide-github`: GitHub Issues and Pull Requests surfaces, Markdown editor/viewer, reactions, and `Diff` view.
+- `crates/oxide-settings`: Settings view (Appearance, Terminal, Code, Session, Shortcuts, GitHub, Updates), Project palette, and native `reqwest` updater.
+- `crates/oxide-app`: the native GPUI application binary, window chrome, sidebar, split centre, right dock, and headless UI integration tests.
+- `assets/`: the app icon masters and the Oxide Titanium palette ([assets/README.md](assets/README.md)).
 
-- **Core owns files and processes.** The webview gets no filesystem or shell permission. Every action goes through a typed Tauri command generated with [tauri-specta](https://github.com/specta-rs/tauri-specta), and every shell is a process Core owns ([ADR-0016](docs/adr/0016-security-boundaries.md)).
-- **A terminal is a plain shell.** Oxide does not interpret what runs in it ([ADR-0018](docs/adr/0018-projects-and-plain-terminals.md)).
+The domain language (Project, Terminal, Surface…) is defined in [GLOSSARY.md](GLOSSARY.md), and architecture decisions are recorded in [docs/adr/](docs/adr/), [GPUI_ARCH.md](GPUI_ARCH.md), and [GPUI_MIGRATION_PLAN.md](GPUI_MIGRATION_PLAN.md).
 
-The domain language (Project, Terminal, Surface…) is defined in [GLOSSARY.md](GLOSSARY.md), and every architecture decision is recorded in [docs/adr/](docs/adr/).
+## Build and run locally
 
-## Build from source
+### Prerequisites
 
-### macOS (Apple Silicon)
+- **[rustup](https://rustup.rs):** the Rust toolchain is pinned in [`rust-toolchain.toml`](rust-toolchain.toml) and installed automatically.
+- **macOS (Apple Silicon):** Xcode Command Line Tools (`xcode-select --install`).
+- **Windows (x64 / arm64):** [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with the **Desktop development with C++** workload.
+- **Linux (x64 / arm64):** Vulkan drivers and Wayland/font development libraries (`pkg-config`, `fontconfig`, `freetype2`, `wayland`, `xkbcommon`). On Fedora/RHEL or Debian/Ubuntu, install the equivalent dev packages (e.g. `libxkbcommon-devel`, `wayland-devel`, `fontconfig-devel`, `freetype-devel` on Fedora; `libxkbcommon-dev`, `libwayland-dev`, `libfontconfig-dev`, `libfreetype-dev` on Debian/Ubuntu).
+  > Note: `gpui-kit` is configured with `default-features = false` (Wayland enabled, `x11` omitted) so systems without `libxkbcommon-x11` link cleanly. If you run an X11-only session, add `"x11"` to `gpui-kit` features in [`Cargo.toml`](Cargo.toml) and install `libxkbcommon-x11-dev` / `libxkbcommon-x11-devel`.
 
-- Xcode Command Line Tools (`xcode-select --install`)
-- [rustup](https://rustup.rs). The toolchain is pinned in [`rust-toolchain.toml`](rust-toolchain.toml) and installed automatically.
-- Node.js 22 and pnpm via [Corepack](https://nodejs.org/api/corepack.html) (`corepack enable`). The pnpm version is pinned in `web/package.json`.
-
-```sh
-git clone https://github.com/getoxide/oxide.git
-cd oxide
-pnpm --dir web install
-
-# Run the app in development mode (hot-reloading frontend), from the repository root.
-# The dev config names it "Oxide Dev" and gives it the icon with the amber band,
-# so it is never mistaken for an installed release.
-web/node_modules/.bin/tauri dev --config crates/oxide-app/tauri.dev.conf.json
-
-# Build the app bundle and .dmg into target/release/bundle/
-pnpm --dir web build:app
-```
-
-The Tauri CLI must run from the repository root: that is where it finds `crates/oxide-app/tauri.conf.json`.
-
-### Windows (x64 and arm64)
-
-- Windows 10 (version 1803 or later) or Windows 11. These include the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/); on older or customized installations, install the Evergreen Runtime manually.
-- [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with the **Desktop development with C++** workload.
-- [rustup](https://rustup.rs), Node.js 22 and pnpm through Corepack (`corepack enable`), as on macOS.
-
-In PowerShell:
-
-```powershell
-git clone https://github.com/getoxide/oxide.git
-Set-Location oxide
-pnpm --dir web install
-
-# Run the app in development mode (hot-reloading frontend).
-.\web\node_modules\.bin\tauri.cmd dev
-
-# Build a Windows installer (NSIS .exe) into target\release\bundle\nsis\.
-.\web\node_modules\.bin\tauri.cmd build --bundles nsis
-```
-
-To build an MSI instead, use `--bundles msi`; if that fails with a `light.exe` error, enable the **VBScript** optional Windows feature and try again. On Windows on Arm the same commands build a native arm64 installer; add the **ARM64 build tools** component to the Visual Studio workload.
-
-### Linux (x64 and arm64)
-
-- A recent distribution with WebKitGTK 4.1. On Debian or Ubuntu:
-
-  ```sh
-  sudo apt install build-essential curl file patchelf pkg-config xdg-utils \
-    libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libxdo-dev
-  ```
-
-  Other distributions need the equivalent packages (see Tauri's [prerequisites](https://v2.tauri.app/start/prerequisites/#linux)).
-- [rustup](https://rustup.rs), Node.js 22 and pnpm through Corepack (`corepack enable`), as on macOS.
+### Run the app
 
 ```sh
-git clone https://github.com/getoxide/oxide.git
-cd oxide
-pnpm --dir web install
+git clone https://github.com/itsmrma/oxide-gpui.git
+cd oxide-gpui
 
-# Run the app in development mode (hot-reloading frontend).
-web/node_modules/.bin/tauri dev
+# Run in debug mode (fast incremental build)
+cargo run -p oxide-app
 
-# Build an AppImage, .deb and .rpm into target/release/bundle/.
-web/node_modules/.bin/tauri build --bundles appimage,deb,rpm
+# Or build and run with release optimizations (recommended for daily use)
+cargo run --release -p oxide-app
 ```
 
 ### Tests and checks
 
 ```sh
-node tools/check.mjs        # everything the CI pull request lanes run on this OS
-node tools/check.mjs fast   # rustfmt, ESLint and TypeScript, in seconds
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace -- --test-threads=4
+node tools/checks/platform-layer.mjs
+node tools/checks/process-builders.mjs
 ```
-
-The Rust tests run with [cargo-nextest](https://nexte.st) (`cargo install --locked cargo-nextest`).
-
-[docs/devops.md](docs/devops.md) lists every check CI runs, why it exists and its local equivalent.
 
 ## FAQ
 
 <!-- site:faq -->
 
 **What is Oxide?**
-Oxide is a free, open-source desktop terminal app that knows your GitHub Projects: open a Project, open as many clean terminals as you like in its folder, and run whatever you want in them, with the Project's Issues, pull requests and files at hand.
+Oxide is a free, open-source native desktop terminal app that knows your GitHub Projects: open a Project, open as many clean terminals as you like in its folder, and run whatever you want in them, with the Project's Issues, pull requests and files at hand.
 
 Oxide is not a coding agent and does not drive one: a terminal is a plain shell. Oxide is not affiliated with Oxide Computer Company.
 
@@ -277,9 +153,6 @@ Oxide has no telemetry and no server. It talks to GitHub only through your own `
 **Can I run Claude Code or Codex in it?**
 Yes: type `claude` or `codex` in a terminal like any other command. Oxide adds nothing around it.
 
-**Which platforms are supported?**
-Official builds target macOS on Apple Silicon, Windows (x64 and arm64) and Linux (x64 and arm64, as an AppImage, `.deb` and `.rpm`). Linux is new, so expect more rough edges there than on macOS and Windows.
-
 **Is it free?**
 Yes. Oxide is open source under the [MIT License](LICENSE).
 
@@ -287,11 +160,11 @@ Yes. Oxide is open source under the [MIT License](LICENSE).
 
 ## Contributing
 
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the branch model, local checks and pull request conventions, and look for issues labelled [`good first issue`](https://github.com/getoxide/oxide/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) or [`help wanted`](https://github.com/getoxide/oxide/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22).
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the branch model and pull request conventions.
 
 - [GLOSSARY.md](GLOSSARY.md): the domain language
+- [GPUI_ARCH.md](GPUI_ARCH.md): native GPUI architecture & Oxide Titanium design contract
 - [docs/adr/](docs/adr/): architecture decisions
-- [docs/devops.md](docs/devops.md): CI, releases and the release runbook
 - [AGENTS.md](AGENTS.md): instructions for coding agents working on Oxide
 - [SUPPORT.md](SUPPORT.md): where to ask questions and report bugs
 
