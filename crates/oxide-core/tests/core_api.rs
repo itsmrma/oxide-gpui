@@ -324,3 +324,58 @@ mod discovery {
         assert_eq!(names(&f.core.rescan_projects().unwrap()), ["x"]);
     }
 }
+
+#[test]
+fn app_state_kv_round_trip_and_prefix_operations() {
+    let tmp = tempfile::tempdir().unwrap();
+    let core = Core::open(tmp.path().join(".oxide")).unwrap();
+
+    assert_eq!(core.get_app_state("missing").unwrap(), None);
+
+    core.set_app_state("oxide:session:v1", "{\"a\":1}").unwrap();
+    core.set_app_state("oxide:terminal-session:1:1", "one")
+        .unwrap();
+    core.set_app_state("oxide:terminal-session:1:2", "two")
+        .unwrap();
+    core.set_app_state("oxide:terminal-session:2:1", "three")
+        .unwrap();
+
+    assert_eq!(
+        core.get_app_state("oxide:session:v1").unwrap().as_deref(),
+        Some("{\"a\":1}")
+    );
+
+    core.set_app_state("oxide:session:v1", "{\"a\":2}").unwrap();
+    assert_eq!(
+        core.get_app_state("oxide:session:v1").unwrap().as_deref(),
+        Some("{\"a\":2}")
+    );
+
+    let listed = core
+        .list_app_state_prefix("oxide:terminal-session:1:")
+        .unwrap();
+    assert_eq!(
+        listed,
+        vec![
+            ("oxide:terminal-session:1:1".to_string(), "one".to_string()),
+            ("oxide:terminal-session:1:2".to_string(), "two".to_string()),
+        ]
+    );
+
+    core.delete_app_state_prefix("oxide:terminal-session:1:")
+        .unwrap();
+    assert!(
+        core.list_app_state_prefix("oxide:terminal-session:1:")
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(
+        core.get_app_state("oxide:terminal-session:2:1")
+            .unwrap()
+            .as_deref(),
+        Some("three")
+    );
+
+    core.delete_app_state("oxide:session:v1").unwrap();
+    assert_eq!(core.get_app_state("oxide:session:v1").unwrap(), None);
+}

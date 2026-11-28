@@ -1,6 +1,15 @@
 [workspace]
 resolver = "3"
-members = ["crates/oxide-platform", "crates/oxide-core", "crates/oxide-app"]
+members = [
+    "crates/oxide-platform",
+    "crates/oxide-core",
+    "crates/oxide-theme",
+    "crates/oxide-terminal",
+    "crates/oxide-editor",
+    "crates/oxide-github",
+    "crates/oxide-settings",
+    "crates/oxide-app",
+]
 
 [workspace.package]
 version = "1.0.1"
@@ -28,18 +37,50 @@ let_underscore_must_use = "deny"
 unused_result_ok = "deny"
 
 [workspace.dependencies]
+alacritty_terminal = "0.26.0"
+async-channel = "2.5"
 base64 = "0.23.1"
 crossbeam-channel = "0.5.17"
+gpui-kit = { version = "0.11.0", default-features = false, features = [
+    "component",
+    "assets",
+    "tree-sitter",
+    "tree-sitter-rust",
+    "tree-sitter-typescript",
+    "tree-sitter-tsx",
+    "tree-sitter-javascript",
+    "tree-sitter-python",
+    "tree-sitter-c",
+    "tree-sitter-cpp",
+    "tree-sitter-bash",
+    "tree-sitter-toml",
+    "tree-sitter-yaml",
+    "tree-sitter-html",
+    "tree-sitter-css",
+    "tree-sitter-markdown",
+    "tree-sitter-markdown-inline",
+    "tree-sitter-diff",
+    "tree-sitter-go",
+    "tree-sitter-sql",
+] }
 libc = "0.2.191"
+lsp-types = "0.97.0"
+oxide-core = { path = "crates/oxide-core" }
+oxide-editor = { path = "crates/oxide-editor" }
+oxide-github = { path = "crates/oxide-github" }
+oxide-platform = { path = "crates/oxide-platform" }
+oxide-settings = { path = "crates/oxide-settings" }
+oxide-terminal = { path = "crates/oxide-terminal" }
+oxide-theme = { path = "crates/oxide-theme" }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls-native-roots"] }
+semver = "1.0.28"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 tempfile = "3.27.0"
 thiserror = "2.0.21"
+url = "2"
 windows-sys = "0.61.2"
 
-# Tauri integration tests link large binaries. Omit debug symbols to keep the
-# persistent cache small, and reuse incremental work when workspace code changes.
-# The test profile inherits these development settings; release is unaffected.
 [profile.dev]
 debug = 0
 incremental = true

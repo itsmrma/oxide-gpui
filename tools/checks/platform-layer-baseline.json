@@ -1,5 +1,4 @@
 {
-  "crates/oxide-app/src/lib.rs": 1,
   "crates/oxide-app/src/main.rs": 1,
   "crates/oxide-core/src/git_command.rs": 4,
   "crates/oxide-core/src/github.rs": 7,

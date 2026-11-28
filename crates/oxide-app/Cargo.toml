@@ -9,23 +9,21 @@ publish.workspace = true
 name = "oxide_app_lib"
 
 [dependencies]
-oxide-core = { path = "../oxide-core" }
-oxide-platform = { path = "../oxide-platform" }
-semver = "1.0.28"
+async-channel = { workspace = true }
+gpui-kit = { workspace = true }
+oxide-core = { workspace = true }
+oxide-editor = { workspace = true }
+oxide-github = { workspace = true }
+oxide-platform = { workspace = true }
+oxide-settings = { workspace = true }
+oxide-terminal = { workspace = true }
+oxide-theme = { workspace = true }
+semver = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-specta = { version = "=2.0.0-rc.26", features = ["derive"] }
-specta-typescript = "=0.0.13"
-tauri = { version = "2.12.5", features = [] }
-tauri-plugin-dialog = "2.8.3"
-tauri-plugin-updater = "2.14.1"
-tauri-specta = { version = "=2.0.0-rc.26", features = ["derive", "typescript"] }
-
-[build-dependencies]
-tauri-build = { version = "2.7.4", features = [] }
-
 
 [dev-dependencies]
+gpui-kit = { workspace = true, features = ["test-support"] }
 tempfile = { workspace = true }
 
 [lints]

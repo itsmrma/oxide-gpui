@@ -359,6 +359,57 @@ impl Core {
         &self.home
     }
 
+    /// Reads a value from the `app_state` key-value store.
+    pub fn get_app_state(&self, key: &str) -> Result<Option<String>> {
+        use rusqlite::OptionalExtension as _;
+        let db = self.db.lock_recover();
+        Ok(db
+            .query_row("SELECT value FROM app_state WHERE key = ?1", [key], |r| {
+                r.get(0)
+            })
+            .optional()?)
+    }
+
+    /// Inserts or updates a value in the `app_state` key-value store.
+    pub fn set_app_state(&self, key: &str, value: &str) -> Result<()> {
+        let db = self.db.lock_recover();
+        db.execute(
+            "INSERT INTO app_state (key, value) VALUES (?1, ?2)
+             ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            [key, value],
+        )?;
+        Ok(())
+    }
+
+    /// Removes a key from the `app_state` key-value store.
+    pub fn delete_app_state(&self, key: &str) -> Result<()> {
+        let db = self.db.lock_recover();
+        db.execute("DELETE FROM app_state WHERE key = ?1", [key])?;
+        Ok(())
+    }
+
+    /// Removes all keys starting with `prefix` from the `app_state` key-value store.
+    pub fn delete_app_state_prefix(&self, prefix: &str) -> Result<()> {
+        let db = self.db.lock_recover();
+        let pattern = format!("{}%", escape_like_prefix(prefix));
+        db.execute(
+            "DELETE FROM app_state WHERE key LIKE ?1 ESCAPE '\\'",
+            [pattern],
+        )?;
+        Ok(())
+    }
+
+    /// Lists all `(key, value)` pairs whose key starts with `prefix`.
+    pub fn list_app_state_prefix(&self, prefix: &str) -> Result<Vec<(String, String)>> {
+        let db = self.db.lock_recover();
+        let pattern = format!("{}%", escape_like_prefix(prefix));
+        let mut stmt = db.prepare(
+            "SELECT key, value FROM app_state WHERE key LIKE ?1 ESCAPE '\\' ORDER BY key",
+        )?;
+        let rows = stmt.query_map([pattern], |r| Ok((r.get(0)?, r.get(1)?)))?;
+        Ok(rows.collect::<std::result::Result<_, _>>()?)
+    }
+
     /// Shows the Project's folder in Finder.
     pub fn reveal_in_finder(&self, project_id: u32) -> Result<()> {
         let path = self.checkout_path(project_id)?;
@@ -1089,6 +1140,17 @@ impl Core {
             _ => PathBuf::from(root),
         }
     }
+}
+
+fn escape_like_prefix(prefix: &str) -> String {
+    let mut out = String::with_capacity(prefix.len());
+    for ch in prefix.chars() {
+        if matches!(ch, '\\' | '%' | '_') {
+            out.push('\\');
+        }
+        out.push(ch);
+    }
+    out
 }
 
 impl Drop for Core {

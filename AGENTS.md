@@ -22,7 +22,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 ### Layout
 
-Rust crates: `crates/oxide-platform` (OS-specific code and the process, lock and diagnostics primitives), `crates/oxide-core` (Projects, storage, terminals, files, Git, GitHub, language servers; no Tauri) and `crates/oxide-app` (the Tauri shell). The frontend is `web/src`, grouped by area: `projects/`, `terminal/`, `editor/`, `issues/`, `pull-requests/`, `settings/`, `updates/`, `shared/` and `styles/`; `App.tsx`, `main.tsx` and the generated `bindings.ts` sit at its root. `assets/` holds only the app icon masters and the palette. Oxide has Projects and plain Terminals only (ADR-0018): do not reintroduce the vocabulary of the removed features (Thread, Provider, agent sessions, approvals, worktrees, Project Services).
+Rust crates: `crates/oxide-platform` (OS-specific code and the process, lock and diagnostics primitives), `crates/oxide-core` (Projects, storage, terminals, files, Git, GitHub, language servers; no UI dependencies), `crates/oxide-theme` (Oxide Titanium tokens, gpui-kit Theme mapping, shared UI helpers, shortcuts, storage, events), `crates/oxide-terminal` (`alacritty_terminal` VT grid & OSC 633 command blocks), `crates/oxide-editor` (`gpui-kit` Code workspace, `FilesPanel`, LSP bridge), `crates/oxide-github` (Issues & Pull Requests surfaces), `crates/oxide-settings` (Settings view, Project palette, native updater), and `crates/oxide-app` (the native GPUI shell). `assets/` holds only the app icon masters and the palette. Oxide has Projects and plain Terminals only (ADR-0018): do not reintroduce the vocabulary of the removed features (Thread, Provider, agent sessions, approvals, worktrees, Project Services).
 
 ### OS-specific code
 
